@@ -23,6 +23,7 @@ import (
 //	search   the search bar while typing (other keys edit the text)
 //	menu     the file menu
 //	filter   the file menu's name filter while typing
+//	new_file the file menu's new file name while typing
 //	help     the help overlay
 //	help_search  the help overlay's search while typing
 //
@@ -44,10 +45,11 @@ const (
 
 	ctxTOCFilter  keyCtx = "toc_filter"
 	ctxHelpSearch keyCtx = "help_search"
+	ctxNewFile    keyCtx = "new_file"
 )
 
 // contexts orders the contexts in -dump-config.
-var contexts = []keyCtx{ctxNormal, ctxWindow, ctxTOC, ctxTOCFilter, ctxResults, ctxSearch, ctxMenu, ctxFilter, ctxHelp, ctxHelpSearch}
+var contexts = []keyCtx{ctxNormal, ctxWindow, ctxTOC, ctxTOCFilter, ctxResults, ctxSearch, ctxMenu, ctxFilter, ctxNewFile, ctxHelp, ctxHelpSearch}
 
 // call is what an action gets: the count typed before it (0 if none), n (the
 // count, at least 1) and the key that triggered it.
@@ -77,7 +79,7 @@ var actions []*action
 // groups orders the help sections.
 var groups = []string{
 	"Scrolling", "File", "Search", "Search bar", "Results list", "Tabs", "Panes",
-	"Focus and layout", "Table of contents", "TOC filter", "Quitting", "Help", "File menu", "Menu filter", "Help overlay",
+	"Focus and layout", "Table of contents", "TOC filter", "Quitting", "Help", "File menu", "Menu filter", "New file", "Help overlay",
 	"Help search",
 }
 
@@ -90,6 +92,7 @@ var groupNotes = map[string]string{
 	"Table of contents": "`{n}gg` and `{n}G` go to heading *n*.",
 	"TOC filter":        "Other keys edit the filter, which matches as you type; the search bar's line-editing keys work here too.",
 	"Menu filter":       "Other keys edit the filter, which matches as you type; the search bar's line-editing keys work here too.",
+	"New file":          "Other keys edit the name; the search bar's line-editing keys work here too. The name is relative to the menu's directory (or absolute, or `~/…`); missing directories in it are made, and `.md` is added unless it ends in a markdown extension or `.txt`. The footer shows what `enter` will do as you type.",
 	"Help search":       "Other keys edit the search, which matches as you type; the search bar's line-editing keys work here too. *all* matches either.",
 }
 
@@ -513,6 +516,8 @@ func init() {
 			})},
 		&action{name: "filter", desc: "filter names", keys: keys("/"),
 			run: func(a *App, c call) tea.Cmd { a.menu.filtering = true; return a.menu.filter.Focus() }},
+		&action{name: "new_file", desc: "make a new file here, open it and edit it", keys: keys("n", "a"),
+			run: func(a *App, c call) tea.Cmd { return a.startNewFile() }},
 		&action{name: "close", desc: "close the menu (esc clears the marks first)", keys: keys("esc", "q", "o", "ctrl+c"),
 			run: func(a *App, c call) tea.Cmd {
 				if c.key == "esc" && a.menu.filter.Value() != "" {
@@ -551,6 +556,22 @@ func init() {
 			run: mselKeep(func(m *Menu, c call, rows int) int { return m.cursor + 1 })},
 		&action{name: "up", desc: "previous entry", row: "next / previous entry", keys: keys("up"),
 			run: mselKeep(func(m *Menu, c call, rows int) int { return m.cursor - 1 })},
+		&action{name: "new_file", desc: "make a new file named by the filter", keys: keys("ctrl+n"),
+			run: func(a *App, c call) tea.Cmd { return a.startNewFile() }},
+	)
+	add(ctxNewFile, "New file",
+		&action{name: "accept", desc: "create the file, open it in a new tab and edit it (an existing file just opens)", keys: keys("enter"),
+			run: func(a *App, c call) tea.Cmd { return a.acceptNewFile() }},
+		&action{name: "cancel", desc: "stop, making nothing", keys: keys("esc"),
+			run: do(func(a *App, c call) { a.menu.create = nil })},
+		&action{name: "clear", desc: "clear the name (again to stop)", keys: keys("ctrl+c"),
+			run: do(func(a *App, c call) {
+				if a.menu.create.input.Value() == "" {
+					a.menu.create = nil
+				} else {
+					a.menu.setNewFile("")
+				}
+			})},
 	)
 
 	hscroll := func(f func(a *App, c call) int) func(a *App, c call) tea.Cmd {

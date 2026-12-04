@@ -121,7 +121,8 @@ Every key belongs to a named action in a context: `normal` (the document,
 and keys that work everywhere), `toc` and `results` (when focused; other keys
 fall through to `normal`), `toc_filter` (the sidebar's heading filter),
 `window` (after `ctrl+w`), `search` (the search bar), `menu`, `filter` (the
-menu's name filter), `help` and `help_search`. [KEYS.md](KEYS.md)
+menu's name filter), `new_file` (the menu's new file name), `help` and
+`help_search`. [KEYS.md](KEYS.md)
 lists each action's name and keys. Keys are spelled as joe-md sees them
 (`j`, `G`, `ctrl+d`, `alt+t`, `shift+tab`, `enter`, `space`, `f1`); a
 sequence is keys separated by spaces (`"g g"`, `"] q"`). Giving a key to one
@@ -271,6 +272,7 @@ files that are already open, and the files you picked are highlighted.
 | `alt+.`                      | show / hide files ignored by git |
 | `i`                          | gray / un-gray files ignored by git |
 | `/`                          | filter names (`enter` opens the selection, `esc` clears) |
+| `n` `a`                      | make a new file here, open it and edit it |
 | `r`                          | re-read the directory               |
 | `esc` `q` `o`                | close the menu (`esc` clears the marks first) |
 
@@ -284,6 +286,17 @@ The filter matches as you type. That is safe here, unlike searching file
 contents, because it only compares the names in one directory. Space-separated
 words must all appear in the name, ignoring case. While filtering, `↑` `↓`
 move the selection and the search bar's line-editing keys work.
+
+`n` (or `a`) makes a new file in the menu's directory. Type its name in the
+footer; the right side says what `enter` will do as you type (`create
+notes.md`, `exists: open notes.md`, or what is wrong with the name). `.md` is
+added unless the name already ends in a markdown extension or `.txt`, and a
+name like `ideas/today` makes the missing `ideas/` directory too. `enter`
+creates the file with a title made from its name (`meeting-notes` starts as
+`# Meeting notes`), opens it in a new tab and starts micro below the title;
+a name that is already a file just opens it. `esc` gives up. While filtering,
+`ctrl+n` starts the name from the filter, so a name that matched nothing is
+one key away from existing.
 
 Click an entry to open it, click outside the menu to close it, and scroll
 with the wheel. `shift`-click marks to the entry, `ctrl`-click marks just

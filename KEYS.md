@@ -170,6 +170,7 @@ Other keys edit the filter, which matches as you type; the search bar's line-edi
 | `i`                                  | gray / un-gray files ignored by git                       | `menu.toggle_dim`                  |
 | `r`                                  | re-read the directory                                     | `menu.refresh`                     |
 | `/`                                  | filter names                                              | `menu.filter`                      |
+| `n` `a`                              | make a new file here, open it and edit it                 | `menu.new_file`                    |
 | `esc` `q` `o` `ctrl+c`               | close the menu (esc clears the marks first)               | `menu.close`                       |
 | `Q`                                  | quit                                                      | `menu.quit`                        |
 
@@ -181,8 +182,19 @@ Other keys edit the filter, which matches as you type; the search bar's line-edi
 | `esc`     | clear the filter and stop             | `filter.cancel`      |
 | `ctrl+c`  | clear the filter (again to stop)      | `filter.clear`       |
 | `down/up` | next / previous entry                 | `filter.down` / `up` |
+| `ctrl+n`  | make a new file named by the filter   | `filter.new_file`    |
 
 Other keys edit the filter, which matches as you type; the search bar's line-editing keys work here too.
+
+## New file
+
+| Key      | Action                                                                          | Name              |
+|----------|---------------------------------------------------------------------------------|-------------------|
+| `enter`  | create the file, open it in a new tab and edit it (an existing file just opens) | `new_file.accept` |
+| `esc`    | stop, making nothing                                                            | `new_file.cancel` |
+| `ctrl+c` | clear the name (again to stop)                                                  | `new_file.clear`  |
+
+Other keys edit the name; the search bar's line-editing keys work here too. The name is relative to the menu's directory (or absolute, or `~/…`); missing directories in it are made, and `.md` is added unless it ends in a markdown extension or `.txt`. The footer shows what `enter` will do as you type.
 
 ## Help overlay
 

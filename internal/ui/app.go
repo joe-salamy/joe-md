@@ -335,6 +335,9 @@ func (a *App) fitInputs() {
 	a.tocFilter.input.SetWidth(max(a.tocWidth()-4, 1))
 	if a.menu != nil {
 		a.menu.filter.SetWidth(a.filterWidth())
+		if a.menu.create != nil {
+			a.menu.create.input.SetWidth(a.newFileWidth())
+		}
 	}
 	if a.help != nil {
 		a.help.search.SetWidth(a.helpSearchWidth())
@@ -419,6 +422,9 @@ func (a *App) update(msg tea.Msg) tea.Cmd {
 			var cmd tea.Cmd
 			a.help.search, cmd = a.help.search.Update(msg)
 			return cmd
+		}
+		if a.menu != nil && a.menu.create != nil {
+			return a.menu.updateNewFile(msg)
 		}
 		if a.menu != nil && a.menu.filtering {
 			var cmd tea.Cmd
@@ -563,8 +569,12 @@ type editDoneMsg struct {
 
 // edit suspends the viewer and opens micro with its cursor on the line at the
 // top of the pane.
-func (a *App) edit() tea.Cmd {
-	cmd, s, err := editor.Command(a.pane.doc.Path, a.pane.TopSource()+1)
+func (a *App) edit() tea.Cmd { return a.editAt(a.pane.TopSource() + 1) }
+
+// editAt suspends the viewer and opens micro on the focused pane's file with
+// its cursor on 1-based line.
+func (a *App) editAt(line int) tea.Cmd {
+	cmd, s, err := editor.Command(a.pane.doc.Path, line)
 	if cmd == nil {
 		a.msg = "edit: " + err.Error()
 		return nil

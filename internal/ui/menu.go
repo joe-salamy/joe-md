@@ -51,6 +51,7 @@ type Menu struct {
 	ext           map[int]bool // marks the last extend added, so shrinking it unmarks
 	anchor        int          // shown position the next extend starts from
 	ignoredLoaded bool         // entries' ignored flags are current
+	create        *newFile     // the name of a file to make, while typing it
 }
 
 type entry struct {
@@ -515,6 +516,13 @@ func (a *App) menuUp() {
 
 func (a *App) menuKey(msg tea.KeyPressMsg) tea.Cmd {
 	m, k := a.menu, msg.String()
+	if m.create != nil {
+		var none string
+		if cmd, ok := a.dispatch(&none, k, 0, ctxNewFile); ok {
+			return cmd
+		}
+		return m.updateNewFile(msg)
+	}
 	if m.filtering {
 		var none string
 		if cmd, ok := a.dispatch(&none, k, 0, ctxFilter); ok {
@@ -597,16 +605,22 @@ func (a *App) menuView() []string {
 		case i == len(m.shown) && empty && m.err != "":
 			line = th.menuErr.Render(" " + sanitizeLine(m.err))
 		case i == len(m.shown) && empty && m.filter.Value() != "":
-			line = th.dim.Render(" (no names match)")
+			create := a.hint(ctxMenu, "new_file")
+			if m.filtering {
+				create = a.hint(ctxFilter, "new_file")
+			}
+			line = th.dim.Render(" (no names match · " + create + " creates it)")
 		case i == len(m.shown) && empty:
-			line = th.dim.Render(" (nothing here · . shows hidden and other files)")
+			line = th.dim.Render(" (nothing here · " + a.hint(ctxMenu, "new_file") + " makes a file · " + a.hint(ctxMenu, "toggle_all") + " shows hidden and other files)")
 		}
 		lines = append(lines, line)
 	}
 
 	right := th.dim.Render(" " + m.count(m.cursor) + " ")
 	var left string
-	if m.filtering || m.filter.Value() != "" {
+	if m.create != nil {
+		left, right = a.newFileFooter(inner)
+	} else if m.filtering || m.filter.Value() != "" {
 		left = th.barPrompt.Render(" / ") + m.filter.View()
 	} else if m.err != "" && !empty {
 		left = th.menuErr.Render(" " + sanitizeLine(m.err))
@@ -624,7 +638,7 @@ func (a *App) menuView() []string {
 			dim = "dim on"
 		}
 		h := func(name string) string { return a.hint(ctxMenu, name) }
-		left = th.dim.Render(" " + h("toggle") + " mark · " + h("filter") + " filter · " + h("toggle_all") + " " + all + " · " + h("toggle_ignored") + " " + ignored + " · " + h("toggle_dim") + " " + dim + " · " + h("parent") + " up · " +
+		left = th.dim.Render(" " + h("toggle") + " mark · " + h("filter") + " filter · " + h("new_file") + " new file · " + h("toggle_all") + " " + all + " · " + h("toggle_ignored") + " " + ignored + " · " + h("toggle_dim") + " " + dim + " · " + h("parent") + " up · " +
 			h("open_here") + " here · " + h("open_vsplit") + "/" + h("open_hsplit") + " split · " + h("close") + " close")
 	}
 	return drawBox(th, " "+title+" ", lines, left, right, w, h)
@@ -703,6 +717,10 @@ func (a *App) menuMouse(msg tea.MouseMsg) tea.Cmd {
 	}
 	m := msg.Mouse()
 	if _, click := msg.(tea.MouseClickMsg); !click || m.Button != tea.MouseLeft {
+		return nil
+	}
+	if a.menu.create != nil { // a click in the menu gives up on the name
+		a.menu.create = nil
 		return nil
 	}
 	row := m.Y - y - 1
