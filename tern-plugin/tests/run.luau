@@ -126,6 +126,7 @@ eq("phrase dash", query.phrase("a-b"), "a[\\-‐‑‒–—―−]b")
 eq("regex as written", query.expr("  a|b ", false), "a|b")
 local argv = query.rgArgs("x", true, true, { "." })
 eq("folder glob", argv[7], "*.{md,markdown,mdown,mdwn,mkd,mkdn,mdx,mdtext,mdtxt,txt}")
+eq("hidden files skipped", argv[9], "!.*")
 eq("path last", argv[#argv], ".")
 check("words", query.words("Session Lifecycle", "life sess") and not query.words("abc", "abd"))
 

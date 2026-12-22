@@ -87,6 +87,9 @@ function M.rgArgs(q: string, literal: boolean, folder: boolean, paths: { string 
 		table.insert(argv, "--glob-case-insensitive")
 		table.insert(argv, "-g")
 		table.insert(argv, "*.{" .. table.concat(exts, ",") .. "}")
+		-- That glob also brings back the hidden files it matches.
+		table.insert(argv, "-g")
+		table.insert(argv, "!.*")
 	end
 	table.insert(argv, "--")
 	table.insert(argv, M.expr(q, literal))

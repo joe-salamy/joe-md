@@ -318,7 +318,9 @@ func args(req Request) []string {
 		// --glob-case-insensitive applies to the exclusions below too, so a
 		// search.exclude pattern matches regardless of case, like the
 		// extensions here.
-		out = append(out, "--glob-case-insensitive", "-g", docGlob)
+		// docGlob also brings back the hidden files it matches, hence !.* after
+		// it. Neither filters the root itself, which may be hidden.
+		out = append(out, "--glob-case-insensitive", "-g", docGlob, "-g", "!.*")
 	}
 	for _, e := range req.Exclude {
 		out = append(out, "-g", "!"+e)

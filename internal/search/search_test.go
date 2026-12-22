@@ -324,6 +324,32 @@ func TestRunSearchesMenuFiles(t *testing.T) {
 	}
 }
 
+// Hidden files and directories stay out of a dir search, though the glob for
+// the extensions matches them. A search started inside a hidden directory
+// still covers it.
+func TestRunSkipsHiddenFiles(t *testing.T) {
+	if _, err := exec.LookPath("rg"); err != nil {
+		t.Skip("rg not installed")
+	}
+	dir := filepath.Join(t.TempDir(), ".notes")
+	for _, name := range []string{"a.md", ".b.md", ".c/d.md"} {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("needle\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	res, err := Run(context.Background(), Request{Query: "needle", Scope: Dir, Root: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Matches) != 1 || res.Matches[0].Path != filepath.Join(dir, "a.md") {
+		t.Fatalf("hidden files: %+v", res)
+	}
+}
+
 // Terms clamps spans instead of panicking on a malformed Match.
 func TestTermsClampsSpans(t *testing.T) {
 	m := Match{Text: "abcdef", Spans: [][2]int{{-2, 3}, {4, 99}, {2, 2}}}
