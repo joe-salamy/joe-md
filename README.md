@@ -1,5 +1,9 @@
 # joe-md
 
+> **Frozen.** New work happens in
+> [joe-md-gui](https://github.com/joe-salamy/joe-md-gui), the desktop app.
+> This terminal version still works but gets no new features.
+
 A terminal markdown viewer with vim keys, a table of contents, editing in
 [micro](https://micro-editor.github.io) on the line you are reading, ripgrep
 search, tabs, split panes and a pop-up file menu.
@@ -394,42 +398,6 @@ The cursor line comes back through a small plugin, `joemd`, which joe-md
 installs into micro's config directory (`$MICRO_CONFIG_HOME`, else
 `$XDG_CONFIG_HOME/micro`, else `~/.config/micro`) under `plug/joemd/`. It does
 nothing unless micro was started by joe-md.
-
-## Tern plugin
-
-`tern-plugin/` is joe-md as a [Tern](https://github.com/stencil-hq/tern)
-plugin. It draws files with Tern's own Markdown view (proportional type,
-Mermaid, math, images) instead of glamour, and reads them with joe-md's keys.
-Link it once; Tern watches the folder, so a `git pull` reloads it:
-
-```sh
-tern plugin link ~/Code/joe-md/tern-plugin
-```
-
-Markdown files opened from Tern's Files pane, the palette, a link or the
-system then open in a joe-md block; the palette command "Toggle joe-md for
-markdown opens" switches that off, and "Open With › joe-md" in a file's menu
-still works. `tern open` keeps Tern's editor. `f1` lists the keys.
-
-What differs from the terminal app:
-
-- Tabs and panes are Tern's. `gt` `gT` `{n}gt` `<<` `>>` `x` `X` and the
-  `ctrl+w` keys run Tern's tab and pane actions; `ctrl+w v` / `s` open the
-  file in a new joe-md block beside / below. `ctrl+w o`, scrollbind and the
-  tab bar toggle are gone.
-- `e` opens micro in a split below at the top line, and the split closes
-  when micro exits. The block reloads the file whenever it changes on disk
-  (checked every 1.5 s), so edits show as you save; micro's cursor line is
-  not carried back.
-- The table of contents and the results list are sheets over the document;
-  the file menu is a pop-up. Marking several files, git-ignore dimming and
-  the "open" search scope are not there.
-- Which line is at the top of the view (`Ln`, `e`, `]]`, `n`) is exact after
-  a jump and estimated after scrolling, since Tern lays out the text.
-- There is no settings file: search is literal (`ctrl+r` for regex), case is
-  ignored, `?` starts in the repo scope, and keys are not rebindable.
-
-Its pure modules have tests: `luau tern-plugin/tests/run.luau`.
 
 ## Roadmap
 
